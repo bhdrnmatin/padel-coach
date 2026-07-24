@@ -15,8 +15,7 @@ npm run build
 ## Run on a server (Docker)
 
 ```bash
-docker build -t patch .
-docker run -d --name patch --restart unless-stopped -p 80:80 patch
+docker compose up -d --build
 ```
 
 That's it — the image is a multi-stage build (node builds, nginx serves). `nginx.conf`
@@ -26,12 +25,18 @@ proxy (see [CORS](#cors) below).
 Updating after a code change:
 
 ```bash
-git pull && docker build -t patch . && docker rm -f patch
+git pull && docker compose up -d --build
+```
+
+Without compose, the same thing:
+
+```bash
+docker build -t patch .
 docker run -d --name patch --restart unless-stopped -p 80:80 patch
 ```
 
 For HTTPS, put the container behind a reverse proxy on the host (Caddy, or nginx +
-certbot) and map it to `-p 127.0.0.1:8080:80` instead of port 80.
+certbot) and change the port mapping to `127.0.0.1:8080:80`.
 
 ## API
 
